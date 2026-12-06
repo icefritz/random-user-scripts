@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AQW Wiki Enhanced (userscript)
 // @namespace    https://github.com/60GHz/aqw-wiki-enhanced
-// @version      0.1.0.202612060307
+// @version      0.1.0.202612060309
 // @description  Enhances the AQW Wiki Experience with tons of built-in features. Forged by Chaos Eye. Userscript port of the browser extension.
 // @author       Chaos Eye (60GHz); userscript port
 // @license      GPL-3.0
@@ -35,7 +35,7 @@
 
 (function () {
 "use strict";
-const SCRIPT_VERSION = "0.1.0.202612060307";
+const SCRIPT_VERSION = "0.1.0.202612060309";
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/60GHz/aqw-wiki-enhanced@26de641463df8b90b63e1dd24671a0141aabb7d8/extension/";
 /* ------------------------------------------------------------------
    Userscript runtime: stands in for the browser-extension APIs that the

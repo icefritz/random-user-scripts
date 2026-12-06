@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamDB (userscript)
 // @namespace    https://github.com/SteamDatabase/BrowserExtension
-// @version      4.38.202612060307
+// @version      4.38.202612060309
 // @description  Adds SteamDB links and new features on the Steam store and community. View lowest game prices and stats. Userscript port of the SteamDB browser extension.
 // @author       SteamDB; userscript port
 // @license      BSD-3-Clause
