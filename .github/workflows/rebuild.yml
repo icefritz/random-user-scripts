@@ -1,0 +1,70 @@
+name: Rebuild userscripts
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # daily, 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild everything, even if nothing changed"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "aqw-wiki-enhanced/**"
+      - "steamdb/**"
+      - "augmented-steam/**"
+      - "build-all.sh"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build changed userscripts
+        env:
+          FORCE: ${{ inputs.force }}
+        run: bash build-all.sh
+
+      - name: Publish
+        run: |
+          if [ -z "$(git status --porcelain dist)" ]; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          git commit -m "Rebuild: $(paste -sd ' ' built.txt)"
+          git push
+
+      - name: Report failed builds
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s failed.txt ] || exit 0
+          while read -r name upstream; do
+            title="Build failed: $name"
+            if [ -z "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ]; then
+              gh issue create --title "$title" --body "The daily rebuild of **$name** failed against the latest [$upstream](https://github.com/$upstream) code, so the last working version stays published.
+
+          See the run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            fi
+          done < failed.txt
+          exit 1
